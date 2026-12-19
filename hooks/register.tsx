@@ -154,6 +154,9 @@ export const register: Register = on => {
     const jauge = (l: Limit) => {
       const used = Math.min(100, Math.max(0, l.percentUsed))
       const r = rythme(l, t)
+      // Partie grise : le temps déjà écoulé de la fenêtre, derrière la jauge colorée.
+      const e2 = ecoule(l, t)
+      const attendu = e2 === null ? 0 : Math.max(0, Math.round(e2) - Math.round(used))
       const alerte = r.teinte === 'warning' || r.teinte === 'error'
       return (
         <Box key={l.kind} width="50%" flexShrink={1} minWidth={0} gap="sm" alignItems="center">
@@ -162,6 +165,7 @@ export const register: Register = on => {
           </Text>
           <Box flexGrow={1} minWidth={4} height={hBar} backgroundColor={piste} overflow="hidden">
             <Box width={`${Math.round(used)}%`} height={hBar} backgroundColor={teinte(used)} />
+            {attendu > 0 && <Box width={`${attendu}%`} height={hBar} backgroundColor="subtle" />}
           </Box>
           <Text size="caption" weight="medium" tabular color={teinte(used)}>
             {pct(l.percentUsed)}
