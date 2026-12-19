@@ -138,56 +138,47 @@ export const register: Register = on => {
     const t = (await read($, now)) || Date.now()
     const { Box, Text } = $.ui.resolve(e)
     const isTerm = e.surface === 'terminal'
-    const hBar = isTerm ? 1 : 0.25
+    const hBar = isTerm ? 1 : 0.18
     const piste = isTerm ? 'userMessageBackground' : 'promptBorder'
 
     if (list.length === 0) {
       return (
-        <Text dimColor size="footnote">
-          Utilisation Claude : les jauges apparaissent après la première réponse.
+        <Text dimColor size="caption">
+          Utilisation : en attente de la première réponse
         </Text>
       )
     }
 
+    // Une ligne par fenêtre, côte à côte : libellé · jauge fine · % · réinitialisation.
+    // Le rythme ne s'affiche que s'il y a quelque chose à signaler (orange ou rouge).
     const jauge = (l: Limit) => {
       const used = Math.min(100, Math.max(0, l.percentUsed))
-      const e2 = ecoule(l, t)
-      // Partie « attendue » : le temps écoulé de la fenêtre, en fond discret derrière la jauge.
-      const attendu = e2 === null ? 0 : Math.max(0, Math.round(e2) - Math.round(used))
       const r = rythme(l, t)
+      const alerte = r.teinte === 'warning' || r.teinte === 'error'
       return (
-        <Box key={l.kind} flexDirection="column" flexGrow={1} flexShrink={1} gap="xs" minWidth={0}>
-          <Box justifyContent="space-between" alignItems="center" gap="sm">
-            <Text size="footnote" weight="medium">
-              {FENETRES[l.kind]?.titre ?? l.kind}
-            </Text>
-            <Text size="footnote" weight="semibold" tabular color={teinte(used)}>
-              {pct(l.percentUsed)}
-            </Text>
-          </Box>
-          <Box width="100%" height={hBar} backgroundColor={piste} overflow="hidden">
+        <Box key={l.kind} width="50%" flexShrink={1} minWidth={0} gap="sm" alignItems="center">
+          <Text size="caption" dimColor>
+            {FENETRES[l.kind]?.court ?? l.kind}
+          </Text>
+          <Box flexGrow={1} minWidth={4} height={hBar} backgroundColor={piste} overflow="hidden">
             <Box width={`${Math.round(used)}%`} height={hBar} backgroundColor={teinte(used)} />
-            {attendu > 0 && <Box width={`${attendu}%`} height={hBar} backgroundColor="subtle" />}
           </Box>
-          <Box justifyContent="space-between" gap="sm">
-            <Text size="caption" dimColor tabular maxLines={1}>
-              {reinit(l, t)}
+          <Text size="caption" weight="medium" tabular color={teinte(used)}>
+            {pct(l.percentUsed)}
+          </Text>
+          {alerte ? (
+            <Text size="caption" color={r.teinte} maxLines={1}>
+              {r.texte}
             </Text>
-            {r.texte !== '' &&
-              (r.teinte === 'subtle' || r.teinte === 'success' ? (
-                <Text size="caption" dimColor maxLines={1}>
-                  {r.texte}
-                </Text>
-              ) : (
-                <Text size="caption" color={r.teinte} maxLines={1}>
-                  {r.texte}
-                </Text>
-              ))}
-          </Box>
+          ) : (
+            <Text size="caption" dimColor tabular maxLines={1}>
+              {reinit(l, t).replace('Réinit. ', '↻ ')}
+            </Text>
+          )}
         </Box>
       )
     }
 
-    return <Box gap={isTerm ? 3 : 'lg'}>{list.map(jauge)}</Box>
+    return <Box gap={isTerm ? 4 : 'xl'} alignItems="center">{list.map(jauge)}</Box>
   })
 }
