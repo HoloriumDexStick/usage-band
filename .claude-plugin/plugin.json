@@ -1,1 +1,1 @@
-{ "name": "usage-band", "version": "0.1.0", "description": "Affiche en permanence l'utilisation Claude (session 5 h et semaine) dans un bandeau et la barre d'état", "types": "./types/index.d.ts", "license": "MIT" }
+{ "name": "usage-band", "version": "0.2.0", "description": "Affiche en permanence l'utilisation Claude (session 5 h et semaine) dans un bandeau et la barre d'état", "types": "./types/index.d.ts", "license": "MIT" }
